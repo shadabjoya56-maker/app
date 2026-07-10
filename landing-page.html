@@ -1,0 +1,78 @@
+import React from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { useColors } from '@/hooks/useColors';
+import { AmountText } from '@/components/AmountText';
+import { formatDateShort } from '@/utils/format';
+import type { Expense } from '@/types/khata';
+
+export function ExpenseRow({
+  expense,
+  onDelete,
+}: {
+  expense: Expense;
+  onDelete: () => void;
+}) {
+  const colors = useColors();
+  return (
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      <View style={[styles.iconWrap, { backgroundColor: colors.accent }]}>
+        <Feather name="package" size={18} color={colors.accentForeground} />
+      </View>
+      <View style={styles.info}>
+        <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={1}>
+          {expense.item}
+        </Text>
+        <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+          {expense.qty} x {'\u20b9'}
+          {expense.price} &middot; {formatDateShort(expense.date)}
+        </Text>
+      </View>
+      <AmountText value={expense.qty * expense.price} size={16} />
+      <Pressable
+        hitSlop={10}
+        onPress={() => {
+          if (Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          onDelete();
+        }}
+        style={styles.deleteBtn}
+      >
+        <Feather name="trash-2" size={16} color={colors.mutedForeground} />
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+  },
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  info: {
+    flex: 1,
+    gap: 3,
+  },
+  name: {
+    fontFamily: 'PlusJakartaSans_700Bold',
+    fontSize: 15,
+  },
+  meta: {
+    fontFamily: 'PlusJakartaSans_500Medium',
+    fontSize: 12,
+  },
+  deleteBtn: {
+    padding: 6,
+  },
+});
